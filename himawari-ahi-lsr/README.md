@@ -97,8 +97,8 @@ reflectance of 0.2315.
 - **Clouds are not removed from the SR files.** Use the `CM` file to select clear-sky
   pixels. Pixels with a clear-sky index ≥ 0.95 are treated as clear in our publications.
 - SR is computed only during daytime. Pixels near the terminator and at very high solar
-  or viewing zenith angles are less reliable. We suggest using data with solar zenith angle
-  < 70–75° and viewing zenith angle < 65–70°.
+  or viewing zenith angles are less reliable. **We recommend using data with solar zenith angle
+  < 60°** (see [Known issues](#known-issues)) and viewing zenith angle < 65–70°.
 - The 0.02° bands (B05, B06, CM) line up exactly with 2 × 2 blocks of the 0.01° grid.
 
 ## Coverage
@@ -157,6 +157,16 @@ same AWS region as the bucket (**us-west-2**). This makes reading faster.
 
 ## Known issues
 
+- **Over-correction of the red band at low sun under hazy conditions.** When the aerosol optical
+  thickness is high (`AOT_QA` > ~0.4) and the sun–target–satellite geometry is close to forward
+  scattering (scattering angle < ~120°), the atmospheric correction can remove too much path
+  radiance. The red reflectance is then too low or even negative, and NDVI is too
+  high. Because the satellite is at 140.7°E, this happens mostly in the afternoon with a low sun
+  in regions west of the satellite, for example the North China Plain. In clean air (AOT < 0.1)
+  the same geometry shows no such problem. **We recommend using only data with solar zenith
+  angle < 60°**, and excluding pixels with negative reflectance. For daily or multi-day
+  composites, using scans around local noon (for example 10:00–14:00 local solar time) avoids
+  most of these cases.
 - TODO: list periods with missing or degraded data (for example, satellite maintenance and
   gaps in the JMA input).
 - TODO: cloud-mask coverage gaps.
