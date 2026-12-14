@@ -159,14 +159,28 @@ same AWS region as the bucket (**us-west-2**). This makes reading faster.
 
 - **Over-correction of the red band at low sun under hazy conditions.** When the aerosol optical
   thickness is high (`AOT_QA` > ~0.4) and the sun–target–satellite geometry is close to forward
-  scattering (scattering angle < ~120°), the atmospheric correction can remove too much path
-  radiance. The red reflectance is then too low or even negative, and NDVI is too
-  high. Because the satellite is at 140.7°E, this happens mostly in the afternoon with a low sun
-  in regions west of the satellite, for example the North China Plain. In clean air (AOT < 0.1)
-  the same geometry shows no such problem. **We recommend using only data with solar zenith
-  angle < 60°**, and excluding pixels with negative reflectance. For daily or multi-day
-  composites, using scans around local noon (for example 10:00–14:00 local solar time) avoids
-  most of these cases.
+  scattering (scattering angle < ~120°), the red reflectance can be too low or even negative,
+  and NDVI is then too high. Because the satellite is at 140.7°E, this happens mostly in the
+  afternoon with a low sun in regions west of the satellite, for example the North China Plain.
+  In clean air (AOT < 0.1) the same geometry shows no such problem.
+
+  Two effects add up in these cases:
+  1. **The top-of-atmosphere (TOA) signal is already low.** In forward-scattering geometry the
+     sensor sees the shaded side of the canopy and the sun is low, so the TOA red reflectance is
+     small. At six AERONET sites on the North China Plain (XiangHe, Yufa_PEK, Shijiazhuang-SZF,
+     SONET_Xingtai, XuZhou-CUMT, Zhengzhou; clear scans in September 2024), the median TOA red
+     reflectance was 0.050 at scattering angles < 90°, against 0.107 at 150–180°.
+  2. **The aerosol path radiance removed by the correction is largest in forward scattering.**
+     At scattering angles < 90° the correction lowered red reflectance by a median of 0.034
+     (TOA 0.050 → surface 0.013), while at other angles the change was below 0.005. A small
+     overestimate of the aerosol signal (aerosol amount or phase function) is then enough to
+     push the result below zero: 40 % of these scans had negative red reflectance.
+
+  At the same six sites, negative red reflectance occurred in **0–2 % of clear scans with solar
+  zenith angle < 60°**, but in **28 % of afternoon scans with solar zenith angle 60–75°**.
+  **We therefore recommend using only data with solar zenith angle < 60°**, and excluding pixels
+  with negative reflectance. For daily or multi-day composites, using scans around local noon
+  (for example 10:00–14:00 local solar time) avoids most of these cases.
 - TODO: list periods with missing or degraded data (for example, satellite maintenance and
   gaps in the JMA input).
 - TODO: cloud-mask coverage gaps.
